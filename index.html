@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Vernay</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET Y FONDO --- */
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Dancing Script', cursive;
+            background-color: #ffffff;
+            overflow-x: hidden;
+            overflow-y: auto; 
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .main-container {
+            width: 100%;
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- ÁREA DE CONTENIDO --- */
+        .content-split {
+            display: flex;
+            flex-direction: row; 
+            flex: 1; 
+            width: 100%;
+            position: relative;
+        }
+
+        /* SECCIÓN IZQUIERDA (TEXTO) */
+        .left-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; 
+            padding: 40px;
+            z-index: 20;
+            max-width: 55%; 
+        }
+
+        /* SECCIÓN DERECHA (ÁRBOL) */
+        .right-section {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end; 
+            align-items: flex-end;    
+            padding-right: 20px;
+            padding-bottom: 0px; 
+            position: relative;
+        }
+
+        /* --- ESTILOS DE TEXTO --- */
+        .title-container {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .heart-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+            animation: pulse 2s infinite;
+            flex-shrink: 0;
+            margin-top: 5px;
+        }
+
+        .main-title {
+            margin: 0;
+            font-weight: 700; 
+            color: #d32f2f;
+            line-height: 1.2;
+            font-size: clamp(2.2rem, 4.5vw, 3.8rem); 
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .love-letter {
+            color: #b71c1c;
+            font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+            line-height: 1.4;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.05);
+            max-width: 600px;
+        }
+
+        /* --- ÁRBOL --- */
+        .tree-wrapper {
+            position: relative;
+            width: 360px; 
+            height: 380px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            max-width: 100%; 
+        }
+
+        .tree-svg {
+            position: absolute;
+            bottom: 0;
+            width: 100%; 
+            height: auto;
+            z-index: 10; 
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3));
+            pointer-events: none;
+        }
+
+        .tree-crown {
+            position: absolute;
+            bottom: 85px; 
+            width: 340px; 
+            height: 310px; 
+            pointer-events: none;
+        }
+
+        /* Hojas */
+        .leaf {
+            position: absolute;
+            width: 10px; 
+            height: 10px;
+            background-color: #d32f2f;
+            transform: rotate(45deg);
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.1) 100%);
+        }
+        .leaf::before, .leaf::after {
+            content: ''; position: absolute; width: 100%; height: 100%; border-radius: 50%; 
+            background-color: inherit; background-image: inherit;
+        }
+        .leaf::before { left: -50%; }
+        .leaf::after { top: -50%; }
+
+        /* --- CONTADOR --- */
+        .counter-section {
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95); 
+            padding: 15px 10px;
+            border-top: 1px solid rgba(0,0,0,0.05); 
+            z-index: 30;
+            flex-shrink: 0; 
+        }
+
+        .counter-title { 
+            font-size: 1.6rem;
+            color: #d32f2f; 
+            letter-spacing: 1px;
+            margin-bottom: 5px; 
+            font-weight: 700;
+        }
+        .timer-grid { display: flex; justify-content: center; gap: 15px; } 
+        .time-box { display: flex; flex-direction: column; align-items: center; min-width: 50px; }
+        
+        .time-value { 
+            font-size: 2rem; 
+            font-weight: 700; 
+            color: #c2185b; 
+        }
+        .time-label { 
+            font-size: 1.3rem; 
+            color: #888; 
+            margin-top: -5px;
+        }
+
+        /* --- ANIMACIONES --- */
+        .falling-leaf {
+            z-index: 25;
+            pointer-events: none;
+            animation: fall-sway var(--fall-duration) linear forwards;
+            box-shadow: none;
+        }
+        @keyframes fall-sway {
+            0% { transform: translate(0, 0) rotate(45deg); opacity: 1; }
+            25% { transform: translate(20px, 80px) rotate(90deg); }
+            50% { transform: translate(-20px, 160px) rotate(0deg); }
+            100% { transform: translate(0, 350px) rotate(135deg); opacity: 0; }
+        }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+        /* --- MEDIA QUERY: MÓVIL --- */
+        @media (max-width: 768px) {
+            .content-split { 
+                flex-direction: column; 
+                overflow: visible;
+            }
+            
+            .left-section { 
+                max-width: 100%; 
+                padding: 20px; 
+                padding-bottom: 0;
+                justify-content: flex-start;
+                text-align: center; 
+                flex: 0 0 auto; 
+                padding-top: 50px; 
+            }
+            
+            .title-container { justify-content: center; }
+            .main-title { font-size: 2.5rem; }
+
+            .right-section { 
+                justify-content: center; 
+                align-items: flex-end; 
+                padding-bottom: 0px;
+                flex: 0 0 auto; 
+                width: 100%;
+                min-height: 380px; 
+                overflow: visible; 
+                margin-top: -20px;
+            }
+
+            .tree-wrapper { 
+                transform: scale(0.9); 
+                transform-origin: bottom center; 
+                margin-bottom: 0;
+            }
+
+            .counter-section { padding: 10px 5px; }
+            .timer-grid { gap: 10px; }
+            .time-value { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    
+    <audio id="bgMusic" loop autoplay crossorigin="anonymous">
+        <source src="https://stream.zeno.fm/0r0xa792kwzuv" type="audio/mpeg">
+    </audio>
+
+    <div class="main-container">
+        <div class="content-split">
+            <div class="left-section">
+                <div class="title-container">
+                    <span class="heart-icon">❤️</span>
+                    <h1 class="main-title">Para mi persona especial y amor de mi vida Vernay ❤️</h1>
+                </div>
+                <div class="love-letter">
+                    <p>"Si pudiera elegir un lugar seguro,<br>sería a tu lado para siempre."</p>
+                </div>
+            </div>
+
+            <div class="right-section">
+                <div class="tree-wrapper">
+                    <svg class="tree-svg" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="trunkGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#5d4037;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#8d6e63;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#5d4037;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M 94,250 C 94,190 98,170 98,160 L 98,75 A 2,2 0 0,1 102,75 L 102,160 C 102,170 106,190 106,250 Z" fill="url(#trunkGradient)" />
+                        <path d="M 98,160 Q 85,130 70,100" stroke="url(#trunkGradient)" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <path d="M 102,160 Q 115,130 130,100" stroke="url(#trunkGradient)" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <path d="M92,250 L108,250 L105,230 L95,230 Z" fill="url(#trunkGradient)"/>
+                    </svg>
+                    <div class="tree-crown" id="treeCrown"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="counter-section">
+            <div class="counter-title">Juntos desde el 13 Sep 2025</div>
+            <div class="timer-grid">
+                <div class="time-box"><span id="days" class="time-value">0</span><span class="time-label">Días</span></div>
+                <div class="time-box"><span id="hours" class="time-value">0</span><span class="time-label">Hrs</span></div>
+                <div class="time-box"><span id="minutes" class="time-value">0</span><span class="time-label">Min</span></div>
+                <div class="time-box"><span id="seconds" class="time-value">0</span><span class="time-label">Seg</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* 1. AUTO-PLAY MÚSICA */
+        const bgMusic = document.getElementById('bgMusic');
+        bgMusic.volume = 0.5;
+
+        // Intentamos reproducir automáticamente al cargar
+        const playPromise = bgMusic.play();
+
+        if (playPromise !== undefined) {
+            playPromise.catch(error => {
+                console.log("Autoplay bloqueado. Esperando interacción...");
+                // Si falla (bloqueo del navegador), esperamos al primer clic en cualquier lado
+                document.body.addEventListener('click', () => {
+                    bgMusic.play();
+                }, { once: true }); // Se ejecuta una sola vez y se borra
+            });
+        }
+
+        /* 2. CONTADOR */
+        const startDate = new Date(2025, 8, 13, 0, 0, 0).getTime();
+        function updateCounter() {
+            const now = new Date().getTime();
+            const distance = now - startDate;
+            if (distance < 0) { document.getElementById('days').innerText = "0"; return; }
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            document.getElementById('days').innerText = days;
+            document.getElementById('hours').innerText = hours;
+            document.getElementById('minutes').innerText = minutes;
+            document.getElementById('seconds').innerText = seconds;
+        }
+        setInterval(updateCounter, 1000); updateCounter();
+
+        /* 3. ÁRBOL & HOJAS */
+        const crown = document.getElementById('treeCrown');
+        const colors = ['#c62828', '#d32f2f', '#e53935', '#c2185b', '#d81b60', '#e91e63', '#ff5252', '#ff1744'];
+
+        function isInsideHeart(x, y) {
+            const scaleFactor = 3.1; 
+            const x_calc = (x - 0.5) * scaleFactor; 
+            const y_calc = -((y - 0.5) * scaleFactor);
+            const part1 = Math.pow(x_calc * x_calc + y_calc * y_calc - 1, 3);
+            const part2 = x_calc * x_calc * Math.pow(y_calc, 3);
+            return (part1 - part2) <= 0;
+        }
+
+        function createTree() {
+            let count = 0; let attempts = 0;
+            while (count < 850 && attempts < 12000) {
+                attempts++;
+                const x = Math.random(); const y = Math.random();
+                if (isInsideHeart(x, y)) {
+                    const leaf = document.createElement('div');
+                    leaf.classList.add('leaf');
+                    leaf.style.left = (x * 100) + '%';
+                    leaf.style.top = (y * 100) + '%';
+                    const size = Math.random() * 9 + 5; 
+                    leaf.style.width = size + 'px'; leaf.style.height = size + 'px';
+                    leaf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    leaf.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    leaf.style.opacity = Math.random() * 0.4 + 0.6;
+                    leaf.style.zIndex = Math.floor(Math.random() * 11) + 5; 
+                    crown.appendChild(leaf);
+                    count++;
+                }
+            }
+        }
+        createTree();
+
+        /* 4. LLUVIA */
+        function dropLeaf() {
+            const leaf = document.createElement('div');
+            leaf.classList.add('leaf', 'falling-leaf');
+            let valid = false; let startX, startY;
+            while(!valid) {
+                startX = Math.random(); startY = Math.random();
+                if (startY > 0.3 && isInsideHeart(startX, startY)) valid = true;
+            }
+            leaf.style.left = (startX * 100) + '%';
+            leaf.style.top = (startY * 100) + '%';
+            leaf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            const size = Math.random() * 8 + 6;
+            leaf.style.width = size + 'px'; leaf.style.height = size + 'px';
+            const duration = Math.random() * 4 + 3; 
+            leaf.style.setProperty('--fall-duration', duration + 's');
+            crown.appendChild(leaf);
+            setTimeout(() => { leaf.remove(); }, duration * 1000);
+        }
+        setInterval(dropLeaf, 200);
+    </script>
+</body>
+</html>
